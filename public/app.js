@@ -26,7 +26,7 @@ async function run(change) {
   try {
     if (change) await change();
     [state.tasks, state.projects, state.members] = await Promise.all([
-      api('tasks'),
+      api(`tasks?q=${encodeURIComponent($('search').value)}`),
       api('projects'),
       api('members'),
     ]);
@@ -103,7 +103,7 @@ function render() {
     ...Object.entries(STATUSES).map(([status, label]) => {
       const tasks = state.tasks.filter((task) => task.status === status);
       const column = el('div', {}, el('h2', { textContent: `${label} (${tasks.length})` }), ...tasks.map(taskCard));
-      if (!tasks.length) column.append(el('p', { className: 'empty', textContent: 'No tasks here.' }));
+      if (!tasks.length) column.append(el('p', { className: 'empty', textContent: $('search').value ? 'No matching tasks.' : 'No tasks here.' }));
       return column;
     }),
   );
@@ -134,6 +134,12 @@ for (const [formId, path] of [['task-form', 'tasks'], ['project-form', 'projects
     if (await run(() => api(path, 'POST', Object.fromEntries(new FormData(form))))) form.reset();
   });
 }
+
+let searchTimer;
+$('search').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => run(), 250);
+});
 
 for (const button of document.querySelectorAll('nav button')) {
   button.addEventListener('click', () => {

@@ -4,7 +4,7 @@ A task management web application, built to demonstrate automated deployment to 
 
 ## Features
 
-- **Tasks**: create tasks with a priority, due date and assignee, move them between To do, In progress and Done, and see overdue tasks highlighted
+- **Tasks**: create tasks with a priority, due date and assignee, move them between To do, In progress and Done, search them by text, and see overdue tasks highlighted
 - **Projects**: group tasks and see how many are finished
 - **Team**: add members and see how many open tasks each one has
 - **Health endpoint**: `/health` reports the commit that is running and which pipeline built it
@@ -54,7 +54,7 @@ docker rm taskflow
 
 | Method and path | Purpose |
 | --- | --- |
-| `GET`, `POST /api/tasks` | List (filter with `status`, `projectId`, `memberId`) or create |
+| `GET`, `POST /api/tasks` | List (filter with `status`, `projectId`, `memberId`, `q`) or create |
 | `PUT`, `DELETE /api/tasks/:id` | Update or delete |
 | `GET`, `POST /api/projects` | List or create |
 | `PUT`, `DELETE /api/projects/:id` | Update or delete |

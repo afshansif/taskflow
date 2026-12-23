@@ -74,6 +74,16 @@ test('tasks can be filtered by status', async () => {
   assert.deepEqual(res.body.map((task) => task.title), ['A']);
 });
 
+test('tasks can be searched by title and description', async () => {
+  const project = await create('/api/projects', { name: 'Website' });
+  await create('/api/tasks', { title: 'Design logo', projectId: project.id });
+  await create('/api/tasks', { title: 'Write copy', description: 'For the LOGO page', projectId: project.id });
+  await create('/api/tasks', { title: 'Buy domain', projectId: project.id });
+  const res = await api.get('/api/tasks?q=logo');
+  assert.deepEqual(res.body.map((task) => task.title), ['Design logo', 'Write copy']);
+  assert.equal((await api.get('/api/tasks?q=')).body.length, 3);
+});
+
 test('invalid tasks are rejected', async () => {
   const project = await create('/api/projects', { name: 'Website' });
   const invalid = [
