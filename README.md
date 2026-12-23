@@ -4,7 +4,7 @@ A task management web application, built to demonstrate automated deployment to 
 
 ## Features
 
-- **Tasks**: create tasks with a priority, due date and assignee, and move them between To do, In progress and Done
+- **Tasks**: create tasks with a priority, due date and assignee, move them between To do, In progress and Done, and see overdue tasks highlighted
 - **Projects**: group tasks and see how many are finished
 - **Team**: add members and see how many open tasks each one has
 - **Health endpoint**: `/health` reports the commit that is running and which pipeline built it
