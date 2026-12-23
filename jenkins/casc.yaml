@@ -1,0 +1,58 @@
+# Jenkins Configuration as Code. Values in ${...} come from jenkins/.env.
+jenkins:
+  systemMessage: "TaskFlow CI/CD"
+  numExecutors: 1
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword:
+              scope: GLOBAL
+              id: dockerhub
+              description: Docker Hub access token
+              username: "${DOCKERHUB_USERNAME}"
+              password: "${DOCKERHUB_TOKEN}"
+          - usernamePassword:
+              scope: GLOBAL
+              id: azure
+              description: Azure service principal
+              username: "${AZURE_CLIENT_ID}"
+              password: "${AZURE_CLIENT_SECRET}"
+
+unclassified:
+  location:
+    url: http://localhost:8081/
+
+jobs:
+  - script: |
+      pipelineJob('taskflow') {
+        description('Tests, builds and deploys TaskFlow to Azure')
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('${GITHUB_REPO_URL}') }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+        properties {
+          pipelineTriggers {
+            triggers {
+              pollSCM { scmpoll_spec('H/2 * * * *') }
+            }
+          }
+        }
+      }

@@ -1,0 +1,20 @@
+name: taskflow-jenkins
+
+services:
+  jenkins:
+    build: .
+    image: taskflow-jenkins
+    restart: unless-stopped
+    ports:
+      # Only reachable from this computer
+      - "127.0.0.1:8081:8080"
+    env_file: .env
+    # Access to the Docker socket lets the pipeline build images with the host's Docker engine.
+    # It also gives Jenkins full control of that engine, so only trusted code should run here.
+    group_add: ["0"]
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins_home:
