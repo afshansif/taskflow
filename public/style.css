@@ -63,6 +63,8 @@ button { cursor: pointer; }
 button[type=submit] { background: var(--accent); border-color: var(--accent); color: #fff; }
 :focus-visible { outline: 3px solid #e0a526; outline-offset: 2px; }
 
+.search { max-width: 320px; margin-bottom: 20px; }
+
 #message { padding: 10px 14px; border-radius: 6px; background: #fbe6e1; color: var(--high); }
 
 #board { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
