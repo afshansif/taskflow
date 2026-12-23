@@ -1,0 +1,92 @@
+:root {
+  --ink: #16302b;
+  --muted: #56706a;
+  --line: #cfdcd7;
+  --page: #f3f7f5;
+  --card: #ffffff;
+  --accent: #0b6e5a;
+  --high: #a8321f;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+  color: var(--ink);
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 32px;
+  padding: 12px 24px;
+  background: var(--ink);
+  color: #fff;
+}
+h1 { margin: 0; font-size: 1.25rem; }
+nav { display: flex; gap: 4px; }
+nav button { background: transparent; border-color: transparent; color: #cfe3dc; }
+nav button[aria-current] { background: #fff; color: var(--ink); }
+
+main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 24px; }
+footer { padding: 16px 24px; text-align: center; color: var(--muted); font-size: .875rem; }
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+label { display: grid; gap: 4px; flex: 1 1 140px; font-size: .875rem; color: var(--muted); }
+label.wide { flex: 3 1 260px; }
+
+input, select, button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+input, select { width: 100%; min-width: 0; }
+button { cursor: pointer; }
+button[type=submit] { background: var(--accent); border-color: var(--accent); color: #fff; }
+:focus-visible { outline: 3px solid #e0a526; outline-offset: 2px; }
+
+#message { padding: 10px 14px; border-radius: 6px; background: #fbe6e1; color: var(--high); }
+
+#board { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+#board h2 { margin: 0 0 8px; font-size: 1rem; }
+
+.card {
+  margin-bottom: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+}
+.card h3 { margin: 0 0 4px; font-size: 1rem; overflow-wrap: anywhere; }
+.card p, .rows p { margin: 0; color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+.card .high, .card .late { color: var(--high); font-weight: 600; }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.empty { color: var(--muted); }

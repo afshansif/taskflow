@@ -1,0 +1,15 @@
+node_modules/
+data/
+test-results.xml
+*.log
+
+# Secrets and local configuration
+.env
+*.env
+!.env.example
+*.publishsettings
+azure-credentials*.json
+
+# Editor and assistant files
+.vscode/
+.claude/
