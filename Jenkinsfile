@@ -76,19 +76,21 @@ pipeline {
         }
 
         stage('Deployment') {
-            environment { AZURE_CONFIG_DIR = "${env.WORKSPACE_TMP}/azure" }
+            environment { DOCKER_CONFIG = "${env.WORKSPACE_TMP}/docker" }
             steps {
-                withCredentials([usernamePassword(credentialsId: 'azure',
-                        usernameVariable: 'AZURE_CLIENT_ID', passwordVariable: 'AZURE_CLIENT_SECRET')]) {
+                withCredentials([
+                    usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'HUB_USER', passwordVariable: 'HUB_TOKEN'),
+                    string(credentialsId: 'azure-webhook', variable: 'HOOK')]) {
                     sh '''
-                        az login --service-principal --username "$AZURE_CLIENT_ID" \
-                            --password="$AZURE_CLIENT_SECRET" --tenant "$AZURE_TENANT_ID" --output none
-                        az account set --subscription "$AZURE_SUBSCRIPTION_ID"
-                        bash infra/deploy.sh "$IMAGE:$TAG"
+                        echo "$HUB_TOKEN" | docker login --username "$HUB_USER" --password-stdin
+                        docker pull "$IMAGE:$TAG"
+                        docker tag "$IMAGE:$TAG" "$IMAGE:production"
+                        docker push "$IMAGE:production"
+                        curl --fail --silent --show-error -X POST -d "" "$HOOK"
                     '''
                 }
             }
-            post { always { sh 'az logout || true' } }
+            post { always { sh 'docker logout' } }
         }
 
         stage('Verification') {

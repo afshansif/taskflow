@@ -9,7 +9,7 @@ param(
     [Parameter(Mandatory)] [string] $DockerHubUser,
     [Parameter(Mandatory)] [string] $Repo,
     [string] $ResourceGroup = 'taskflow-rg',
-    [string] $Location = 'eastus',
+    [string] $Location = 'koreacentral',
     # B1 is billed while the plan exists. F1 is free, but has a daily CPU limit and no health check.
     [ValidateSet('F1', 'B1')] [string] $Sku = 'B1',
     [string] $AppName
@@ -86,10 +86,6 @@ az identity federated-credential create --resource-group $ResourceGroup --identi
     --subject $subject --audiences api://AzureADTokenExchange --output none
 Assert-Ok 'create federated credential'
 
-# Jenkins runs outside Azure and GitHub, so it uses a service principal limited to this resource group.
-Write-Host 'Creating the Jenkins service principal'
-$sp = az ad sp create-for-rbac --name taskflow-jenkins --role 'Website Contributor' --scopes $groupId --output json | ConvertFrom-Json
-Assert-Ok 'create service principal (some university tenants block this)'
 
 $settings = [ordered]@{
     AZURE_TENANT_ID       = $account.tenantId
@@ -105,8 +101,6 @@ foreach ($name in $settings.Keys) {
 gh variable set AZURE_CLIENT_ID --repo $Repo --body $identity.clientId
 Assert-Ok 'set GitHub variable AZURE_CLIENT_ID'
 
-$settings.AZURE_CLIENT_ID = $sp.appId
-$settings.AZURE_CLIENT_SECRET = $sp.password
 $lines = @(Get-Content $envFile | Where-Object { ($_ -split '=')[0] -notin $settings.Keys })
 $lines += $settings.Keys | ForEach-Object { "$_=$($settings[$_])" }
 [IO.File]::WriteAllLines((Resolve-Path $envFile), $lines)
