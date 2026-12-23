@@ -23,12 +23,14 @@ module.exports = (store) => {
 
   router.get('/', (req, res) => {
     const { status, projectId, memberId } = req.query;
+    const search = String(req.query.q || '').trim().toLowerCase();
     res.json(
       store
         .list('tasks')
         .filter((task) => !status || task.status === status)
         .filter((task) => !projectId || task.projectId === Number(projectId))
-        .filter((task) => !memberId || task.memberId === Number(memberId)),
+        .filter((task) => !memberId || task.memberId === Number(memberId))
+        .filter((task) => `${task.title} ${task.description}`.toLowerCase().includes(search)),
     );
   });
 
