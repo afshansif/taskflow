@@ -1,0 +1,53 @@
+name: Deploy to Azure
+
+# Called by the CI/CD workflow after a push to main. It can also be started by
+# hand with an older tag, which is how a previous version is restored.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing image tag to deploy, for example gha-<commit sha>
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: azure-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Azure App Service
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.AZURE_WEBAPP_URL }}
+    env:
+      TAG: ${{ inputs.tag }}
+      IMAGE: ${{ vars.DOCKERHUB_USERNAME }}/taskflow
+      AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      AZURE_WEBAPP_NAME: ${{ vars.AZURE_WEBAPP_NAME }}
+      AZURE_WEBAPP_URL: ${{ vars.AZURE_WEBAPP_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the image exists
+        run: docker manifest inspect "$IMAGE:$TAG" > /dev/null
+      # OpenID Connect: GitHub proves its identity to Azure, so no password is stored.
+      - name: Log in to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy
+        run: bash infra/deploy.sh "$IMAGE:$TAG"
+      - name: Verify
+        run: bash infra/verify.sh "$AZURE_WEBAPP_URL" "${TAG##*-}"

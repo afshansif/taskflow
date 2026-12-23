@@ -1,0 +1,83 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build (lint and validate)
+        run: npm run build
+      - name: Run automated tests
+        run: npm run test:ci
+      - name: Upload test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: test-results.xml
+
+  image:
+    name: Docker image
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      # Pull requests, and repositories without Docker Hub settings, build but never publish.
+      PUBLISH: ${{ github.event_name == 'push' && vars.DOCKERHUB_USERNAME != '' }}
+      IMAGE: ${{ vars.DOCKERHUB_USERNAME || 'local' }}/taskflow
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Build image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: ${{ env.IMAGE }}:gha-${{ github.sha }}
+          build-args: |
+            GIT_COMMIT=${{ github.sha }}
+            BUILT_BY=github-actions
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test the container
+        run: |
+          docker run --detach --name smoke --publish 8080:8080 "$IMAGE:gha-$GITHUB_SHA"
+          bash infra/verify.sh http://localhost:8080 "$GITHUB_SHA" 5 || { docker logs smoke; exit 1; }
+      - name: Log in to Docker Hub
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Publish to Docker Hub
+        if: env.PUBLISH == 'true'
+        run: |
+          docker tag "$IMAGE:gha-$GITHUB_SHA" "$IMAGE:latest"
+          docker push "$IMAGE:gha-$GITHUB_SHA"
+          docker push "$IMAGE:latest"
+
+  deploy:
+    name: Deploy
+    needs: image
+    if: github.event_name == 'push' && vars.DOCKERHUB_USERNAME != '' && vars.AZURE_WEBAPP_NAME != ''
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      tag: gha-${{ github.sha }}
