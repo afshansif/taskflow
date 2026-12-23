@@ -6,7 +6,7 @@ FROM jenkins/jenkins:lts-jdk21
 USER root
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends python3-venv \
+  && apt-get install -y --no-install-recommends libatomic1 python3-venv \
   && rm -rf /var/lib/apt/lists/* \
   && python3 -m venv /opt/azure-cli \
   && /opt/azure-cli/bin/pip install --no-cache-dir azure-cli \
