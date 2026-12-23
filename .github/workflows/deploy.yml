@@ -47,7 +47,13 @@ jobs:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Mark this image as production
+        run: docker buildx imagetools create --tag "$IMAGE:production" "$IMAGE:$TAG"
       - name: Deploy
-        run: bash infra/deploy.sh "$IMAGE:$TAG"
+        run: bash infra/deploy.sh "$IMAGE:production"
       - name: Verify
         run: bash infra/verify.sh "$AZURE_WEBAPP_URL" "${TAG##*-}"
